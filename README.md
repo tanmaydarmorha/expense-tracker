@@ -19,7 +19,7 @@ The home-screen app has its own storage, separate from Safari tabs, so always us
 
 ## Back up
 
-Use **Save Backup File** every few weeks and save the CSV to Files or iCloud Drive. **Restore from Backup** merges a file back in: it keeps every entry already on the phone and adds the ones it doesn't have, matched by each entry's unique ID (older backups without an ID column are matched by date, category, payment, total and note). Monthly limits are not part of the backup.
+Use **Save Backup File** every few weeks and save the CSV to Files or iCloud Drive. **Restore from Backup** merges a file back in: it keeps every entry already on the phone and adds the ones it doesn't have, matched by each entry's unique ID. Monthly limits are not part of the backup.
 
 ## Updating the app
 

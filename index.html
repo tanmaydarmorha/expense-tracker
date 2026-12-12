@@ -341,19 +341,14 @@ $('bk').onclick=()=>{
 $('rs').onchange=async()=>{
  const file=$('rs').files[0];if(!file)return;
  try{
-  // Count matches instead of a set, so two identical entries in the file (two ₹20 chais the same day) both come back,
-  // while restoring the same file twice still adds nothing.
-  const keyOf=r=>[r.d,r.cat,r.via,+r.amt,r.note||''].join('|');const have=new Map();
-  for(const r of all.values()){const k=keyOf(r);have.set(k,(have.get(k)||0)+1)}
-  const rowsIn=parseCSV((await file.text()).replace(/^﻿/,'')).filter(r=>r.length>=8&&/^\d{4}-\d\d-\d\d$/.test(r[0]));let n=0;const seen=new Map();
+  // Each row carries the entry's unique ID: skip it if that entry is already here, so restoring twice adds nothing.
+  // A row without an ID (typed by hand) is added as a new entry.
+  const rowsIn=parseCSV((await file.text()).replace(/^﻿/,'')).filter(r=>r.length>=8&&/^\d{4}-\d\d-\d\d$/.test(r[0]));let n=0;
   for(const r of rowsIn){const amt=+r[3],mine=+r[4],owe=+r[5]||0;if(!isFinite(amt)||amt<=0)continue;
    const sp=r[7]===''||r[7]==null||!isFinite(+r[7])?1:+r[7];
    const e={d:r[0],cat:CN.includes(r[1])?r[1]:'Other',via:VIAS.includes(r[2])?r[2]:'UPI',amt,mine:r[4]!==''&&isFinite(mine)?mine:amt,owe,back:owe>0?r[6]==='yes':true,sp,note:(r[8]||'').slice(0,80),ts:Date.now()+n};
-   // Backups that carry IDs match on the ID alone; older ones without IDs fall back to matching fields.
-   const rid=/^[\w-]{1,40}$/.test(r[9]||'')?r[9]:'';
-   if(rid){if(all.has(rid))continue;all.set(rid,{...e,id:rid});n++;continue}
-   const k=keyOf(e);const c=(seen.get(k)||0)+1;seen.set(k,c);if(c<=(have.get(k)||0))continue;
-   const id=newId()+n;all.set(id,{...e,id});n++}
+   const id=/^[\w-]{1,40}$/.test(r[9]||'')?r[9]:newId()+n;
+   if(all.has(id))continue;all.set(id,{...e,id});n++}
   persist();render();toast(n?`Restored ${n} entries`:'Nothing new to restore',null);
  }catch{toast("That file couldn't be read",null)}
  $('rs').value='';
